@@ -48,7 +48,8 @@ Handoff record for agent work in this repository, as required by LuxForge [AI Ag
 | 19 Save files in place | `phase-19-keep-file-text` | Merged into `Dev` (`c20748a`); released to OpenRail 2026-11-26 | 0.0.19 | [#21](https://github.com/LuxForge-ltd/LuxDBDiagram/pull/21) | "Approve Phase 19", 2026-11-26 |
 | 20 Release and capacity record | `phase-20-record-release-capacity` | Complete, checks passed on joyeuse | 0.0.20 | this pull request | Plan: "Yes, record it"; commit and merge: "Commit, PR and merge", 2026-11-26 |
 | 21 | `phase-21-sync-agent-governance` | Merged (`dac84a8`) | 0.0.21 | [#24](https://github.com/LuxForge-ltd/LuxDBDiagram/pull/24) | Ben, 2026-11-26, plan "Approve, run all" (LuxDBDiagram session "LuxForge Delivery work board rollout"), recorded in Pillars PHASES.md under Approved Plan: Centralised Work Management; sync run 2026-11-27 13:11 UTC |
-| 22 | `phase-22-record-merged-syncs` | PR open, awaiting operator merge | 0.0.22 | opened by Sync-RepoGovernance.ps1 | Ben, 2026-11-27, question card "Approve all, with merges" (LuxDBDiagram session "LuxForge Delivery work board rollout"), recorded in Pillars PHASES.md under Approved Plan: Centralised Work Management; sync run 2026-11-27 18:37 UTC |
+| 22 | `phase-22-record-merged-syncs` | Merged (`2186a44`) | 0.0.22 | [#25](https://github.com/LuxForge-ltd/LuxDBDiagram/pull/25) | Ben, 2026-11-27, question card "Approve all, with merges" (LuxDBDiagram session "LuxForge Delivery work board rollout"), recorded in Pillars PHASES.md under Approved Plan: Centralised Work Management; sync run 2026-11-27 18:37 UTC |
+| 23 | `phase-23-sync-agent-governance` | PR open, awaiting operator merge | 0.0.23 | opened by Sync-RepoGovernance.ps1 | Ben, 2026-11-30, LuxDBDiagram session "LuxForge Delivery work board rollout": the Jira cut-over ("Straight after") authorises this agent policy 2.7.0 sync and its merge once checks pass (LFD-516); sync run 2026-11-30 18:05 UTC |
 
 ## Handoff Notes
 
