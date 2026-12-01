@@ -58,6 +58,7 @@ import {
     type DBMLFolderState,
 } from './dbml-folder/use-dbml-folder';
 import { GitHubRepoButton } from './github-repo/github-repo-picker';
+import type { OpenedFolder } from '@/lib/areas/folder-access';
 import { isGitHubAvailable } from '@/lib/github/github-client';
 import { sqlImportToDiagram } from '@/lib/data/sql-import';
 import {
@@ -95,6 +96,8 @@ export interface ImportDatabaseProps {
     importMethods?: ImportMethod[];
     /** LuxDBDiagram: told about the opened DBML folder; also offers opening a GitHub repository. */
     onDBMLFolderChange?: (folder: DBMLFolderState | null) => void;
+    /** LuxDBDiagram: a folder already opened (from the Schemas tab), shown at once. */
+    initialFolder?: OpenedFolder | null;
 }
 
 export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
@@ -112,6 +115,7 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
     setImportMethod,
     importMethods,
     onDBMLFolderChange,
+    initialFolder,
 }) => {
     const { effectiveTheme } = useTheme();
     const [errorMessage, setErrorMessage] = useState('');
@@ -168,6 +172,15 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
         setJsonCheckAttempts(0);
         closeDBMLFolder();
     }, [importMethod, setScriptResult, closeDBMLFolder]);
+
+    // LuxDBDiagram: open a folder handed over by the Schemas tab, after the reset above (and
+    // again if the import method is switched back to DBML).
+    const openFolder = dbmlFolder.open;
+    useEffect(() => {
+        if (initialFolder && importMethod === 'dbml') {
+            openFolder(initialFolder);
+        }
+    }, [initialFolder, importMethod, openFolder]);
 
     // LuxDBDiagram: with one folder file shown, a DBML line is in the combined text; mark it
     // only if it is in the shown file, at that file's line.

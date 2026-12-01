@@ -233,6 +233,46 @@ export const luxdbStrings = {
                 commit_other: 'Commit {{count}} files',
             },
         },
+        folder: {
+            save: {
+                menu: 'Save to folder…',
+                title: 'Save to folder',
+                description:
+                    'Changed files are written straight back into {{folder}}. Unchanged files are left exactly as they are.',
+                nothing_to_save:
+                    "Nothing to save: the diagram's files match the folder.",
+                include: 'Save {{file}}',
+                diff_folder: 'In the folder',
+                removed:
+                    'No Area writes {{files}} any more. It is not deleted from the folder.',
+                save_one: 'Save {{count}} file',
+                save_other: 'Save {{count}} files',
+                saved_one: 'Saved {{count}} file to {{folder}}.',
+                saved_other: 'Saved {{count}} files to {{folder}}.',
+                conflict_one:
+                    'Not saved: {{files}} changed in the folder since this diagram read it. Open the folder again to pick up that change.',
+                conflict_other:
+                    'Not saved: {{files}} changed in the folder since this diagram read them. Open the folder again to pick up those changes.',
+                permission_denied:
+                    'The browser did not allow writing to the folder, so nothing was saved.',
+                close: 'Close',
+            },
+        },
+        schemas: {
+            tab: 'Schemas',
+            description:
+                'Work on your own DBML files where they are. The diagram stays linked to them, and your edits are saved back.',
+            local: 'Local files',
+            local_description:
+                'Pick a folder on this computer. Save to folder writes your edits back into its files.',
+            local_unsupported:
+                'Needs Edge or Chrome, which can save back into a folder.',
+            github: 'GitHub repo',
+            github_description:
+                'Pick a repository folder. Save to repository commits your edits to a working branch, for a pull request.',
+            github_unavailable:
+                'The GitHub service is not set up where this app is running.',
+        },
         settings: {
             settings: 'Settings',
             accent_colour: 'Accent colour',

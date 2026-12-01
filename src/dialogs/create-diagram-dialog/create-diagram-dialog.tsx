@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/dialog/dialog';
 import { DatabaseType } from '@/lib/domain/database-type';
 import { useStorage } from '@/hooks/use-storage';
@@ -28,8 +28,16 @@ import {
 } from '@/lib/dbml/dbml-import/dbml-import';
 import type { ImportMethod } from '@/lib/import-method/import-method';
 import type { DBMLFolderState } from '../common/import-database/dbml-folder/use-dbml-folder';
+import type { OpenedFolder } from '@/lib/areas/folder-access';
 import { repoDiagramName, toRepoSource } from '@/lib/github/repo-source';
-import { saveRepoSource } from '@/lib/github/repo-source-store';
+import {
+    saveFolderSource,
+    saveRepoSource,
+} from '@/lib/github/repo-source-store';
+import {
+    toFolderSource,
+    type LinkedFolderHandle,
+} from '@/lib/areas/folder-source';
 import { repoBaseline, repoEditedFiles } from '@/lib/github/repo-changes';
 
 export interface CreateDiagramDialogProps extends BaseDialogProps {}
@@ -60,8 +68,19 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
     // LuxDBDiagram: the opened DBML folder, which may be a GitHub repository folder.
     const [dbmlFolder, setDBMLFolder] = useState<DBMLFolderState | null>(null);
 
+    // LuxDBDiagram: a folder opened from the Schemas tab, handed to the import step.
+    const [schemasFolder, setSchemasFolder] = useState<OpenedFolder | null>(
+        null
+    );
+    // Set while the Schemas tab picks the database type, so its import method is kept.
+    const keepImportMethod = useRef(false);
+
     useEffect(() => {
         setDatabaseEdition(undefined);
+        if (keepImportMethod.current) {
+            keepImportMethod.current = false;
+            return;
+        }
         setImportMethod('query');
     }, [databaseType]);
 
@@ -81,7 +100,22 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
         setImportMethod('query');
         setParsedMetadata(undefined);
         setDBMLFolder(null);
+        setSchemasFolder(null);
     }, [dialog.open]);
+
+    const openSchemas = useCallback(
+        (folder: OpenedFolder) => {
+            // Schema files are DBML; PostgreSQL keeps their types as written.
+            if (databaseType !== DatabaseType.POSTGRESQL) {
+                keepImportMethod.current = true;
+                setDatabaseType(DatabaseType.POSTGRESQL);
+            }
+            setImportMethod('dbml');
+            setSchemasFolder(folder);
+            setStep(CreateDiagramDialogStep.IMPORT_DATABASE);
+        },
+        [databaseType]
+    );
 
     const hasExistingDiagram = (diagramId ?? '').trim().length !== 0;
 
@@ -171,6 +205,24 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
                         Date.now(),
                         generated,
                         editedFiles
+                    )
+                );
+            }
+            // LuxDBDiagram: remember a local folder (Edge and Chrome), so changes can be
+            // saved back into its files.
+            if (
+                importMethod === 'dbml' &&
+                dbmlFolder?.handle &&
+                !dbmlFolder.repo
+            ) {
+                await saveFolderSource(
+                    toFolderSource(
+                        diagram,
+                        dbmlFolder.name,
+                        dbmlFolder.handle as unknown as LinkedFolderHandle,
+                        dbmlFolder.files.filter((file) => file.selected),
+                        dbmlFolder.original,
+                        Date.now()
                     )
                 );
             }
@@ -296,6 +348,7 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
                         onContinue={() =>
                             setStep(CreateDiagramDialogStep.IMPORT_DATABASE)
                         }
+                        onOpenSchemas={openSchemas}
                     />
                 ) : step === CreateDiagramDialogStep.IMPORT_DATABASE ? (
                     <ImportDatabase
@@ -305,15 +358,17 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
                         databaseType={databaseType}
                         scriptResult={scriptResult}
                         setDatabaseEdition={setDatabaseEdition}
-                        goBack={() =>
-                            setStep(CreateDiagramDialogStep.SELECT_DATABASE)
-                        }
+                        goBack={() => {
+                            setSchemasFolder(null);
+                            setStep(CreateDiagramDialogStep.SELECT_DATABASE);
+                        }}
                         setScriptResult={setScriptResult}
                         title={t('new_diagram_dialog.import_database.title')}
                         importMethod={importMethod}
                         setImportMethod={setImportMethod}
                         keepDialogAfterImport={true}
                         onDBMLFolderChange={setDBMLFolder}
+                        initialFolder={schemasFolder}
                     />
                 ) : step === CreateDiagramDialogStep.SELECT_TABLES ? (
                     <SelectTables

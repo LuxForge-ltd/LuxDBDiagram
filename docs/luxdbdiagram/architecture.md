@@ -113,6 +113,17 @@ use their folder picker; other browsers use a folder upload.
 - **File names.** An Area keeps its file name (`fileName`, written as the `file:` setting), so the diagram
   remembers which file each Area stands for. The file setting must be a relative path inside the folder.
 
+- **Linked local folders and Save to folder.** In Edge and Chrome the folder's handle is kept with the
+  diagram (`src/lib/areas/folder-source.ts`, stored beside repository links in the `LuxDBDiag` IndexedDB
+  database), so **Actions → Save to folder…** writes the diagram's changes straight back into the files.
+  What changed, and how each file is edited in place, is worked out by the repository code below
+  (`repo-changes.ts`, `repo-in-place.ts`), so comments and layout are kept the same way. The browser asks
+  for permission to write the first time after it restarts. A file whose text in the folder changed since
+  the diagram read it is not written and is named instead. Files of deleted Areas are never deleted.
+- **The Schemas tab.** "What is your Database?" has a third tab, **Schemas**, with **Local files** (the
+  folder picker, asking for write access at once) and **GitHub repo** (the repository picker below). Both
+  go straight to the DBML import step with the folder open, as PostgreSQL.
+
 ### A diagram as files (one file per Area)
 
 **Actions → Export as → LuxDBDiag files (one per Area)…** writes the diagram as a folder

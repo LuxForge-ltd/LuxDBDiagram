@@ -26,6 +26,8 @@ export interface DBMLFolderState {
     handle?: FolderDirectoryHandle;
     /** The repository folder the files came from, with the files as GitHub has them. */
     repo?: RepoFolderLink;
+    /** The files as read from the folder, before any edit in the import editor. */
+    original: { path: string; content: string }[];
 }
 
 export const useDBMLFolder = () => {
@@ -49,6 +51,10 @@ export const useDBMLFolder = () => {
             activePath: files.find((file) => file.selected)?.path ?? null,
             handle: opened.handle,
             repo: opened.repo,
+            original: opened.files.map(({ path, content }) => ({
+                path,
+                content,
+            })),
         });
     }, []);
 
