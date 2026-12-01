@@ -104,6 +104,8 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
             } else if (importMethod === 'dbml') {
                 diagram = await importDBMLToDiagram(scriptResult, {
                     databaseType,
+                    // LuxDBDiagram: problems shown as warnings do not stop the import.
+                    tolerant: true,
                 });
                 // Update the diagram name if it's the default
                 if (diagram.name === defaultDBMLDiagramName) {

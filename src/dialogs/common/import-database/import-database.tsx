@@ -46,6 +46,8 @@ import { setupDBMLLanguage } from '@/components/code-snippet/languages/dbml-lang
 import type { ImportMethod } from '@/lib/import-method/import-method';
 import { detectImportMethod } from '@/lib/import-method/detect-import-method';
 import { verifyDBML } from '@/lib/dbml/dbml-import/verify-dbml';
+import { repairDBML } from '@/lib/dbml/dbml-import/dbml-repair';
+import type { DBMLError } from '@/lib/dbml/dbml-import/dbml-import-error';
 import { importDBMLToDiagram } from '@/lib/dbml/dbml-import/dbml-import';
 import { locateLineByFileHeaders } from '@/lib/areas/multi-file-dbml';
 import { DBMLFilesButton } from './dbml-files-button';
@@ -167,6 +169,35 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
         closeDBMLFolder();
     }, [importMethod, setScriptResult, closeDBMLFolder]);
 
+    // LuxDBDiagram: with one folder file shown, a DBML line is in the combined text; mark it
+    // only if it is in the shown file, at that file's line.
+    const markDBMLError = useCallback(
+        (error: DBMLError) => {
+            const source = locateLineByFileHeaders(scriptResult, error.line);
+            const shownFile = folderActivePathRef.current;
+            const shownLine =
+                shownFile === null
+                    ? error.line
+                    : source?.file === shownFile
+                      ? source.line
+                      : null;
+            const model = editorRef.current?.getModel();
+            if (
+                model &&
+                shownLine !== null &&
+                shownLine >= 1 &&
+                shownLine <= model.getLineCount()
+            ) {
+                highlightErrorLine({
+                    error: { ...error, line: shownLine },
+                    model,
+                    editorDecorationsCollection: decorationsCollection.current,
+                });
+            }
+        },
+        [scriptResult]
+    );
+
     // Check if the ddl or dbml is valid
     useEffect(() => {
         clearDecorations();
@@ -186,8 +217,16 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
         if (importMethod === 'dbml') {
             // Validate DBML by parsing it
             const validateResponse = verifyDBML(scriptResult, { databaseType });
-            if (!validateResponse.hasError) {
+            // LuxDBDiagram: problems that can be worked around do not block the import;
+            // they are shown as warnings and the first one is marked, so it can be fixed here.
+            const repaired = validateResponse.hasError
+                ? repairDBML(scriptResult, { databaseType })
+                : null;
+            if (!validateResponse.hasError || repaired?.ok) {
                 setErrorMessage('');
+                if (validateResponse.hasError && validateResponse.parsedError) {
+                    markDBMLError(validateResponse.parsedError);
+                }
 
                 // Try to count tables/relationships for DBML
                 (async () => {
@@ -198,6 +237,7 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
                             scriptResult,
                             {
                                 databaseType,
+                                tolerant: true,
                                 onIssues: (issues) => {
                                     importWarnings = issues.map((issue) => ({
                                         message: issue.line
@@ -232,7 +272,7 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
                 let errorMsg = 'Invalid DBML syntax';
                 let line: number = 1;
 
-                if (validateResponse.parsedError) {
+                if (validateResponse.hasError && validateResponse.parsedError) {
                     errorMsg = validateResponse.parsedError.message;
                     line = validateResponse.parsedError.line;
                     // LuxDBDiagram: in merged files, also name the source file and line.
@@ -240,32 +280,7 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
                     if (source) {
                         errorMsg = `${errorMsg} (${source.file}, line ${source.line})`;
                     }
-                    // LuxDBDiagram: with one folder file shown, the line is in the combined
-                    // text; mark it only if it is in the shown file, at that file's line.
-                    const shownFile = folderActivePathRef.current;
-                    const shownLine =
-                        shownFile === null
-                            ? line
-                            : source?.file === shownFile
-                              ? source.line
-                              : null;
-                    const model = editorRef.current?.getModel();
-                    if (
-                        model &&
-                        shownLine !== null &&
-                        shownLine >= 1 &&
-                        shownLine <= model.getLineCount()
-                    ) {
-                        highlightErrorLine({
-                            error: {
-                                ...validateResponse.parsedError,
-                                line: shownLine,
-                            },
-                            model,
-                            editorDecorationsCollection:
-                                decorationsCollection.current,
-                        });
-                    }
+                    markDBMLError(validateResponse.parsedError);
                 }
 
                 setSqlValidation({
@@ -332,7 +347,13 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
                 setErrorMessage(result.error);
             }
         });
-    }, [importMethod, scriptResult, databaseType, clearDecorations]);
+    }, [
+        importMethod,
+        scriptResult,
+        databaseType,
+        clearDecorations,
+        markDBMLError,
+    ]);
 
     // Check if the script result is a valid JSON
     useEffect(() => {

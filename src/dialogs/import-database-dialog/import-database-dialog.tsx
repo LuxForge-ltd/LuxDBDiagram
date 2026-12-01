@@ -72,6 +72,8 @@ export const ImportDatabaseDialog: React.FC<ImportDatabaseDialogProps> = ({
         } else if (importMethod === 'dbml') {
             diagram = await importDBMLToDiagram(scriptResult, {
                 databaseType,
+                // LuxDBDiagram: problems shown as warnings do not stop the import.
+                tolerant: true,
             });
         } else {
             const databaseMetadata: DatabaseMetadata =

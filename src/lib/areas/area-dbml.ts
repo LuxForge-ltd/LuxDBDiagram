@@ -57,7 +57,8 @@ export interface DBMLImportIssue {
         | 'comments_not_kept'
         | 'file_duplicate_definition'
         | 'file_conflicting_definition'
-        | 'file_duplicate_project';
+        | 'file_duplicate_project'
+        | 'dbml_left_out';
     message: string;
     /** 1-based line in the text that was imported. */
     line?: number;
