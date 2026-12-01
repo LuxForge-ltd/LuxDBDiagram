@@ -32,6 +32,7 @@ import {
 } from './dbml-import-error';
 import { validateCheckConstraintWithDetails } from '@/lib/check-constraints/check-constraints-validator';
 import type { DBMLImportIssue } from '@/lib/areas/area-dbml';
+import { describeRepairProblem, repairDBML } from './dbml-repair';
 import {
     commentLossWarning,
     extractAreaBlocks,
@@ -382,6 +383,12 @@ export interface DBMLImportOptions {
      * names a missing table, or comments that will not be kept), so the UI can show them.
      */
     onIssues?: (issues: DBMLImportIssue[]) => void;
+    /**
+     * LuxDBDiagram: import even when the parser reports problems. Unresolvable relationships,
+     * and merged files with other errors, are left out of the import and reported as
+     * `dbml_left_out` warnings (see `dbml-repair.ts`).
+     */
+    tolerant?: boolean;
 }
 
 /**
@@ -401,14 +408,36 @@ export const importDBMLToDiagram = async (
     dbmlContent: string,
     options: DBMLImportOptions
 ): Promise<Diagram> => {
-    const extraction = extractAreaBlocks(dbmlContent);
+    const repairIssues: DBMLImportIssue[] = [];
+    let importContent = dbmlContent;
+    if (options.tolerant) {
+        const repaired = repairDBML(dbmlContent, {
+            databaseType: options.databaseType,
+        });
+        if (repaired.ok) {
+            importContent = repaired.content;
+            repairIssues.push(
+                ...repaired.problems.map(
+                    (problem): DBMLImportIssue => ({
+                        severity: 'warning',
+                        code: 'dbml_left_out',
+                        message: describeRepairProblem(problem),
+                        line: problem.line,
+                        file: problem.file,
+                    })
+                )
+            );
+        }
+    }
+
+    const extraction = extractAreaBlocks(importContent);
     throwFirstError(extraction.issues);
 
     const diagram = await importStandardDBMLToDiagram(
         extraction.content,
         options
     );
-    const issues: DBMLImportIssue[] = [...extraction.issues];
+    const issues: DBMLImportIssue[] = [...repairIssues, ...extraction.issues];
 
     if (extraction.areas.length > 0) {
         const resolved = resolveParsedAreas(extraction.areas, {
