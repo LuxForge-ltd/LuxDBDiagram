@@ -94,15 +94,18 @@ export const readDBMLFilesFromHandle = async (
 /**
  * Asks the user for a folder through the browser's folder picker.
  *
+ * @param mode 'readwrite' asks for permission to save back into the folder at the same time.
  * @returns The folder and its `.dbml` files, or null when the user cancelled.
  */
-export const pickDBMLFolder = async (): Promise<OpenedFolder | null> => {
+export const pickDBMLFolder = async (
+    mode: 'read' | 'readwrite' = 'read'
+): Promise<OpenedFolder | null> => {
     const picker = (
         window as unknown as { showDirectoryPicker: DirectoryPicker }
     ).showDirectoryPicker;
     let handle: FolderDirectoryHandle;
     try {
-        handle = await picker({ id: 'luxdb-dbml-folder', mode: 'read' });
+        handle = await picker({ id: 'luxdb-dbml-folder', mode });
     } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') {
             return null;

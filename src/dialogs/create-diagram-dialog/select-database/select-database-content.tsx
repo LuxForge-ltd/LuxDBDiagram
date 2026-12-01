@@ -11,11 +11,18 @@ import {
     TabsList,
     TabsTrigger,
 } from '@/components/tabs/tabs';
+import { useTranslation } from 'react-i18next';
+import type { OpenedFolder } from '@/lib/areas/folder-access';
+import { SchemasSource } from './schemas-source';
 export interface SelectDatabaseContentProps {
     databaseType: DatabaseType;
     setDatabaseType: React.Dispatch<React.SetStateAction<DatabaseType>>;
     onContinue: (selectedDatabaseType: DatabaseType) => void;
+    /** LuxDBDiagram: opens a local or repository folder of DBML files from the Schemas tab. */
+    onOpenSchemas?: (folder: OpenedFolder) => void;
 }
+
+type SelectDatabaseTab = 'transactional' | 'analytical' | 'schemas';
 
 const ROW_SIZE = 3;
 const ROWS = 2;
@@ -39,10 +46,11 @@ export const SelectDatabaseContent: React.FC<SelectDatabaseContentProps> = ({
     databaseType,
     setDatabaseType,
     onContinue,
+    onOpenSchemas,
 }) => {
-    const [activeTab, setActiveTab] = useState<'transactional' | 'analytical'>(
-        'transactional'
-    );
+    const { t } = useTranslation();
+    const [activeTab, setActiveTab] =
+        useState<SelectDatabaseTab>('transactional');
     const [currentRow, setCurrentRow] = useState(0);
 
     const currentDbTypes =
@@ -75,7 +83,7 @@ export const SelectDatabaseContent: React.FC<SelectDatabaseContentProps> = ({
     }, [currentRow, hasNextRow]);
 
     const handleTabChange = useCallback((value: string) => {
-        setActiveTab(value as 'transactional' | 'analytical');
+        setActiveTab(value as SelectDatabaseTab);
         setCurrentRow(0); // Reset to first row when switching tabs
     }, []);
 
@@ -153,7 +161,9 @@ export const SelectDatabaseContent: React.FC<SelectDatabaseContentProps> = ({
                 onValueChange={handleTabChange}
                 className="w-auto"
             >
-                <TabsList className="mb-2 grid size-auto grid-cols-2 gap-1 rounded-xl border bg-background p-1">
+                <TabsList
+                    className={`mb-2 grid size-auto ${onOpenSchemas ? 'grid-cols-3' : 'grid-cols-2'} gap-1 rounded-xl border bg-background p-1`}
+                >
                     <TabsTrigger
                         value="transactional"
                         className="gap-1.5 rounded-lg px-3 py-1 text-sm font-medium transition-all data-[state=active]:bg-sky-600 data-[state=active]:text-white data-[state=inactive]:text-muted-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50 data-[state=inactive]:hover:text-foreground dark:data-[state=active]:bg-sky-500"
@@ -166,6 +176,14 @@ export const SelectDatabaseContent: React.FC<SelectDatabaseContentProps> = ({
                     >
                         Analytical
                     </TabsTrigger>
+                    {onOpenSchemas ? (
+                        <TabsTrigger
+                            value="schemas"
+                            className="gap-1.5 rounded-lg px-3 py-1 text-sm font-medium transition-all data-[state=active]:bg-sky-600 data-[state=active]:text-white data-[state=inactive]:text-muted-foreground data-[state=active]:shadow-sm data-[state=inactive]:hover:bg-muted/50 data-[state=inactive]:hover:text-foreground dark:data-[state=active]:bg-sky-500"
+                        >
+                            {t('luxdb.schemas.tab')}
+                        </TabsTrigger>
+                    ) : null}
                 </TabsList>
                 <TabsContent
                     value="transactional"
@@ -179,6 +197,14 @@ export const SelectDatabaseContent: React.FC<SelectDatabaseContentProps> = ({
                 >
                     {renderDatabaseGrid()}
                 </TabsContent>
+                {onOpenSchemas ? (
+                    <TabsContent
+                        value="schemas"
+                        className="mt-0 flex justify-center focus-visible:ring-0 focus-visible:ring-offset-0"
+                    >
+                        <SchemasSource onOpen={onOpenSchemas} />
+                    </TabsContent>
+                ) : null}
             </Tabs>
         </div>
     );

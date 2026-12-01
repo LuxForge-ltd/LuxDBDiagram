@@ -20,6 +20,8 @@ import { SettingsMenu } from './settings-menu';
 import { useSaveAreaFiles } from '@/hooks/use-save-area-files';
 import { useRepositoryLink } from '@/hooks/use-repository-link';
 import { SaveToRepositoryDialog } from '@/dialogs/save-to-repository-dialog/save-to-repository-dialog';
+import { SaveToFolderDialog } from '@/dialogs/save-to-folder-dialog/save-to-folder-dialog';
+import { useFolderLink } from '@/hooks/use-folder-link';
 import { databaseTypeToLabelMap } from '@/lib/databases';
 import { DatabaseType } from '@/lib/domain/database-type';
 import {
@@ -75,6 +77,9 @@ export const Menu: React.FC<MenuProps> = () => {
     // LuxDBDiagram: a diagram opened from a GitHub repository can save its changes back.
     const repositoryLink = useRepositoryLink();
     const [saveToRepositoryOpen, setSaveToRepositoryOpen] = useState(false);
+    // LuxDBDiagram: a diagram opened from a local folder can save its changes back into it.
+    const folderLink = useFolderLink();
+    const [saveToFolderOpen, setSaveToFolderOpen] = useState(false);
     const navigate = useNavigate();
 
     const handleDeleteDiagramAction = useCallback(() => {
@@ -190,6 +195,11 @@ export const Menu: React.FC<MenuProps> = () => {
                             onClick={() => setSaveToRepositoryOpen(true)}
                         >
                             {t('luxdb.github.save.menu')}
+                        </MenubarItem>
+                    ) : null}
+                    {folderLink.source ? (
+                        <MenubarItem onClick={() => setSaveToFolderOpen(true)}>
+                            {t('luxdb.folder.save.menu')}
                         </MenubarItem>
                     ) : null}
                     <MenubarSeparator />
@@ -534,6 +544,14 @@ export const Menu: React.FC<MenuProps> = () => {
                     onOpenChange={setSaveToRepositoryOpen}
                     source={repositoryLink.source}
                     onSourceChange={repositoryLink.update}
+                />
+            ) : null}
+            {folderLink.source ? (
+                <SaveToFolderDialog
+                    open={saveToFolderOpen}
+                    onOpenChange={setSaveToFolderOpen}
+                    source={folderLink.source}
+                    onSourceChange={folderLink.update}
                 />
             ) : null}
         </Menubar>

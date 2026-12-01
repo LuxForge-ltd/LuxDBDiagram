@@ -12,6 +12,7 @@ import { DatabaseType } from '@/lib/domain/database-type';
 import { useTranslation } from 'react-i18next';
 import { SelectDatabaseContent } from './select-database-content';
 import { useDialog } from '@/hooks/use-dialog';
+import type { OpenedFolder } from '@/lib/areas/folder-access';
 
 export interface SelectDatabaseProps {
     onContinue: () => void;
@@ -19,6 +20,8 @@ export interface SelectDatabaseProps {
     setDatabaseType: React.Dispatch<React.SetStateAction<DatabaseType>>;
     hasExistingDiagram: boolean;
     createNewDiagram: () => void;
+    /** LuxDBDiagram: opens a local or repository folder from the Schemas tab. */
+    onOpenSchemas?: (folder: OpenedFolder) => void;
 }
 
 export const SelectDatabase: React.FC<SelectDatabaseProps> = ({
@@ -27,6 +30,7 @@ export const SelectDatabase: React.FC<SelectDatabaseProps> = ({
     setDatabaseType,
     hasExistingDiagram,
     createNewDiagram,
+    onOpenSchemas,
 }) => {
     const { t } = useTranslation();
     const { openImportDiagramDialog } = useDialog();
@@ -46,6 +50,7 @@ export const SelectDatabase: React.FC<SelectDatabaseProps> = ({
                     databaseType={databaseType}
                     onContinue={onContinue}
                     setDatabaseType={setDatabaseType}
+                    onOpenSchemas={onOpenSchemas}
                 />
             </DialogInternalContent>
             <DialogFooter className="mt-4 flex !justify-between gap-2">
