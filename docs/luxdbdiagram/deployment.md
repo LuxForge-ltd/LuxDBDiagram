@@ -9,18 +9,24 @@ GitHub service (see "GitHub service" below), which holds the only app secrets.
 | Part | Value |
 | --- | --- |
 | Image | `ghcr.io/luxforge-ltd/luxdbdiagram:<version>`, built on joyeuse, private (see below) |
-| Platform | OpenRail on `openrail-trial` (VM 105, `10.10.180.5`), a Reserved deployment target in the Pillars Devices standard |
+| Platform | LuxRail (1.0.18 since 2026-12-02), control plane on Dreadnaught (VM 107), console `https://luxrail.luxforge.dev` behind Access. VM 105 (`10.10.180.5`) is now an agent host only, so point the CLI at the console rather than its old saved default |
 | OpenRail project | `luxdbdiagram`, environment `production` |
-| App service | `web`: the image above (set by digest, see "Update to a new version"), port 80, private name `web.internal`, pulled with the registry credential `GHCR`, memory reservation 64 MB |
-| Connector service | `cloudflared`: image `cloudflare/cloudflared:2026.11.2`, start command `tunnel --no-autoupdate run`, `TUNNEL_TOKEN` sealed in by `luxhome-cf-publish` |
+| App service | `web`: the image above (set by digest, see "Update to a new version"), port 80, custom domain `luxdbdiagram.luxforge.dev` (its only domain), private name `web.internal`, pulled with the registry credential `GHCR`, memory reservation 64 MB |
 | GitHub service (optional) | `github`: image `ghcr.io/luxforge-ltd/luxdbdiagram-github:<version>` (set by digest), port 8080, private name `github.internal`, memory reservation 96 MB; `web` reaches it through `GITHUB_PROXY_URL` (see "GitHub service" below). Deployed 2026-11-26 with the GitHub App `luxdbdiag` |
-| Cloudflare | tunnel `luxdbdiagram`, route `luxdbdiagram.luxforge.dev` to `http://web.internal:80`, Access app with the shared policy `admin-only-access` |
-| Internet name | `https://luxdbdiagram.luxforge.dev`, behind Cloudflare Access |
+| Cloudflare | the shared edge tunnel on Astraea, which hands every `luxforge.dev` name to the nginx proxy manager there (`luxhome-proxy`); Access app with the shared policy `admin-only-access` on `luxdbdiagram.luxforge.dev` |
+| nginx (Astraea) | proxy host for `luxdbdiagram.luxforge.dev` forwards to the `luxrail_ingress` upstream and passes the Host header through; redirection hosts send `dbdiagram.luxforge.dev`, `schema.luxforge.dev` and `web-su0o.luxforge.dev` to `https://luxdbdiagram.luxforge.dev` with a 301 that keeps path and query |
+| Internet name | `https://luxdbdiagram.luxforge.dev`, behind Cloudflare Access; the only address that serves the app |
 | LAN name | `luxdbdiagram.home.luxforge.dev` is not set up: it would be LuxHome internal DNS and proxy work |
 
-The project has its own Cloudflare tunnel whose connector runs inside the project, as the Pillars
-standard "Publishing apps through Cloudflare" requires for apps on OpenRail: OpenRail publishes no
-host ports and its proxy redirects port 80 to HTTPS, so a connector on the host cannot reach the app.
+Since 2026-11-30 the app has no tunnel of its own: one Cloudflare tunnel lands on the nginx proxy
+manager on Astraea, which reaches LuxRail's ingress over plain HTTP on port 80 (LuxRail's `edgeFrom`
+setting trusts that range). Since 2026-12-02 LuxRail allows chosen names under its base domain
+(`luxforge.dev`) as custom domains, through the install setting `customUnderBaseDomain`, so
+`luxdbdiagram.luxforge.dev` is a custom domain on `web` and nginx passes it through unchanged. The
+generated name `web-su0o.luxforge.dev` was removed from the service; its redirection host stays so old
+links still land on the app. Back up the proxy's `database.sqlite` before changing it, and change it
+on Astraea's own admin address. Diagrams are kept in the visitor's browser per address, which is why
+the other names redirect rather than serve the app.
 
 ## Build and publish the image (joyeuse)
 
@@ -68,8 +74,6 @@ Create the project (once), from a directory the CLI links to it:
 ```bash
 mkdir -p ~/deploy/luxdbdiagram && cd ~/deploy/luxdbdiagram
 5050 init -n luxdbdiagram -y
-5050 add --image cloudflare/cloudflared:2026.11.2 -y
-5050 environment edit --service-config cloudflared deploy.startCommand "tunnel --no-autoupdate run" -y
 5050 add --image ghcr.io/luxforge-ltd/luxdbdiagram:<version> -y
 5050 service rename web -s luxdbdiagram -y
 5050 environment edit --service-config web source.registryCredential <id of the GHCR credential> -y
@@ -86,25 +90,25 @@ waits with "Pending: no capacity"" below).
 A service uses a registry credential only when its `source.registryCredential` names the
 credential's id (Settings > Registry credentials, or `GET /api/v1/registry-credentials`); OpenRail
 does not match credentials by server. Without it the deploy fails with "The registry refused
-access". Until the publish below, `cloudflared` fails for want of a token and stops after its
-restart limit; that is expected. Leave nothing staged: the publish command refuses to run while
-the environment has staged changes for other services.
+access". Leave nothing staged when you finish.
 
-## Publish through Cloudflare (operator's machine)
+## Publish through nginx (Astraea)
 
-The command creates the tunnel if needed, the Access app, the route, seals the connector token into
-`cloudflared`, waits for the connector, then creates the DNS record and checks it anonymously. It
-asks for the KeePassXC vault password (see LuxHome `docs/runbooks/cloudflare-publish.md`):
+The shared edge tunnel already sends every `luxforge.dev` name to the nginx proxy manager on
+Astraea, so publishing needs no Cloudflare tunnel change. In the proxy manager, on Astraea's own
+admin address and after a dated copy of its `database.sqlite`:
 
-```powershell
-& 'L:\LuxForge\bin\luxhome-cf-publish.ps1' --tunnel luxdbdiagram --dry-run publish luxdbdiagram --service http://web.internal:80 --create-tunnel --openrail-service luxdbdiagram/cloudflared
-& 'L:\LuxForge\bin\luxhome-cf-publish.ps1' --tunnel luxdbdiagram publish luxdbdiagram --service http://web.internal:80 --create-tunnel --openrail-service luxdbdiagram/cloudflared
-& 'L:\LuxForge\bin\luxhome-cf-publish.ps1' check luxdbdiagram
-```
+1. A proxy host for `luxdbdiagram.luxforge.dev`, listening on port 80 (TLS ends at Cloudflare),
+   forwarding to the `luxrail_ingress` upstream with `X-Forwarded-Proto https` and the Host header
+   passed through (`Host $host`).
+2. Redirection hosts for `dbdiagram.luxforge.dev`, `schema.luxforge.dev` and the old generated name
+   `web-su0o.luxforge.dev`,
+   each `return 301 https://luxdbdiagram.luxforge.dev$request_uri`.
+3. A Cloudflare Access app on `luxdbdiagram.luxforge.dev` with the policy `admin-only-access`.
 
-Do not look the name up before the DNS record exists: resolvers cache the "no such name" answer for
-up to 30 minutes (the zone's negative TTL), and the command's anonymous check then ends `UNVERIFIED`
-until the cache expires. Run `check` again after that.
+In LuxRail, `luxdbdiagram.luxforge.dev` is a custom domain on `web` (port 80). It is accepted
+because the install sets `customUnderBaseDomain`; without that setting LuxRail refuses names under
+its base domain. Remove any generated domain from `web`, so the app has one address.
 
 ## Check
 
@@ -277,12 +281,11 @@ Delete the `web` variable `GITHUB_PROXY_URL` (the app hides its GitHub features)
 
 ## Remove
 
-1. `& 'L:\LuxForge\bin\luxhome-cf-publish.ps1' remove luxdbdiagram` (DNS first, then the route,
-   then the Access app).
-2. Delete the tunnel `luxdbdiagram` in Cloudflare Zero Trust.
-3. Delete the OpenRail project `luxdbdiagram`, and the registry credential `GHCR` if nothing else
+1. Remove the proxy host and the three redirection hosts from the nginx proxy manager on Astraea,
+   and the Access app.
+2. Delete the OpenRail project `luxdbdiagram`, and the registry credential `GHCR` if nothing else
    uses it.
-4. Optionally delete the package versions on GitHub and revoke the `read:packages` token.
+3. Optionally delete the package versions on GitHub and revoke the `read:packages` token.
 
 Diagrams are kept in each browser, per address: removing the site does not delete them, and
 diagrams made at another address (for example a local dev server) do not appear here. Export them
