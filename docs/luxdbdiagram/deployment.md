@@ -9,23 +9,24 @@ GitHub service (see "GitHub service" below), which holds the only app secrets.
 | Part | Value |
 | --- | --- |
 | Image | `ghcr.io/luxforge-ltd/luxdbdiagram:<version>`, built on joyeuse, private (see below) |
-| Platform | LuxRail (1.0.15 on 2026-12-01), control plane on Dreadnaught (VM 107), console `https://luxrail.luxforge.dev` behind Access. VM 105 (`10.10.180.5`) is now an agent host only, so point the CLI at the console rather than its old saved default |
+| Platform | LuxRail (1.0.18 since 2026-12-02), control plane on Dreadnaught (VM 107), console `https://luxrail.luxforge.dev` behind Access. VM 105 (`10.10.180.5`) is now an agent host only, so point the CLI at the console rather than its old saved default |
 | OpenRail project | `luxdbdiagram`, environment `production` |
-| App service | `web`: the image above (set by digest, see "Update to a new version"), port 80, private name `web.internal`, pulled with the registry credential `GHCR`, memory reservation 64 MB |
+| App service | `web`: the image above (set by digest, see "Update to a new version"), port 80, custom domain `luxdbdiagram.luxforge.dev` (its only domain), private name `web.internal`, pulled with the registry credential `GHCR`, memory reservation 64 MB |
 | GitHub service (optional) | `github`: image `ghcr.io/luxforge-ltd/luxdbdiagram-github:<version>` (set by digest), port 8080, private name `github.internal`, memory reservation 96 MB; `web` reaches it through `GITHUB_PROXY_URL` (see "GitHub service" below). Deployed 2026-11-26 with the GitHub App `luxdbdiag` |
 | Cloudflare | the shared edge tunnel on Astraea, which hands every `luxforge.dev` name to the nginx proxy manager there (`luxhome-proxy`); Access app with the shared policy `admin-only-access` on `luxdbdiagram.luxforge.dev` |
-| nginx (Astraea) | proxy host for `luxdbdiagram.luxforge.dev` forwards to the `luxrail_ingress` upstream with the Host header rewritten to the generated name `web-su0o.luxforge.dev`; redirection hosts send `dbdiagram.luxforge.dev`, `schema.luxforge.dev` and `web-su0o.luxforge.dev` to `https://luxdbdiagram.luxforge.dev` with a 301 that keeps path and query |
+| nginx (Astraea) | proxy host for `luxdbdiagram.luxforge.dev` forwards to the `luxrail_ingress` upstream and passes the Host header through; redirection hosts send `dbdiagram.luxforge.dev`, `schema.luxforge.dev` and `web-su0o.luxforge.dev` to `https://luxdbdiagram.luxforge.dev` with a 301 that keeps path and query |
 | Internet name | `https://luxdbdiagram.luxforge.dev`, behind Cloudflare Access; the only address that serves the app |
 | LAN name | `luxdbdiagram.home.luxforge.dev` is not set up: it would be LuxHome internal DNS and proxy work |
 
 Since 2026-11-30 the app has no tunnel of its own: one Cloudflare tunnel lands on the nginx proxy
 manager on Astraea, which reaches LuxRail's ingress over plain HTTP on port 80 (LuxRail's `edgeFrom`
-setting trusts that range). LuxRail refuses custom domains under its own base domain (`luxforge.dev`),
-and always generates a service's name itself, so `luxdbdiagram.luxforge.dev` is an nginx name over the
-generated `web-su0o.luxforge.dev`. If the service is ever recreated, its generated name changes: update
-the proxy host's Host header and the `web-su0o` redirect to match. Back up the proxy's
-`database.sqlite` before changing it, and change it on Astraea's own admin address. Diagrams are kept
-in the visitor's browser per address, which is why the other names redirect rather than serve the app.
+setting trusts that range). Since 2026-12-02 LuxRail allows chosen names under its base domain
+(`luxforge.dev`) as custom domains, through the install setting `customUnderBaseDomain`, so
+`luxdbdiagram.luxforge.dev` is a custom domain on `web` and nginx passes it through unchanged. The
+generated name `web-su0o.luxforge.dev` was removed from the service; its redirection host stays so old
+links still land on the app. Back up the proxy's `database.sqlite` before changing it, and change it
+on Astraea's own admin address. Diagrams are kept in the visitor's browser per address, which is why
+the other names redirect rather than serve the app.
 
 ## Build and publish the image (joyeuse)
 
@@ -99,13 +100,15 @@ admin address and after a dated copy of its `database.sqlite`:
 
 1. A proxy host for `luxdbdiagram.luxforge.dev`, listening on port 80 (TLS ends at Cloudflare),
    forwarding to the `luxrail_ingress` upstream with `X-Forwarded-Proto https` and the Host header
-   set to `web`'s generated name (`web-su0o.luxforge.dev` on 2026-12-01).
-2. Redirection hosts for `dbdiagram.luxforge.dev`, `schema.luxforge.dev` and the generated name,
+   passed through (`Host $host`).
+2. Redirection hosts for `dbdiagram.luxforge.dev`, `schema.luxforge.dev` and the old generated name
+   `web-su0o.luxforge.dev`,
    each `return 301 https://luxdbdiagram.luxforge.dev$request_uri`.
 3. A Cloudflare Access app on `luxdbdiagram.luxforge.dev` with the policy `admin-only-access`.
 
-LuxRail refuses `luxdbdiagram.luxforge.dev` as a custom domain, because it lies under the install's
-base domain, so the name is never added to the service.
+In LuxRail, `luxdbdiagram.luxforge.dev` is a custom domain on `web` (port 80). It is accepted
+because the install sets `customUnderBaseDomain`; without that setting LuxRail refuses names under
+its base domain. Remove any generated domain from `web`, so the app has one address.
 
 ## Check
 
