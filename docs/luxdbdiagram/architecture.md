@@ -120,6 +120,15 @@ use their folder picker; other browsers use a folder upload.
   (`repo-changes.ts`, `repo-in-place.ts`), so comments and layout are kept the same way. The browser asks
   for permission to write the first time after it restarts. A file whose text in the folder changed since
   the diagram read it is not written and is named instead. Files of deleted Areas are never deleted.
+- **A diagram that manages its folder.** **Schemas → Local files** gives the diagram the folder and opens
+  it straight away, with no import step (`src/lib/areas/folder-workspace.ts`). From then on the diagram
+  keeps the files in step by itself (`src/context/folder-workspace-context/`): its edits are written into
+  the files in place shortly after they are made, and files changed in the folder by anything else are
+  read back in, with tables matched by schema and name so Areas and positions are kept. A file changed on
+  both sides is left alone until the user keeps the diagram's changes (applied on top of the folder's
+  text) or takes the folder's. Edits that would rewrite a file whole wait for review in Save to folder.
+  The editor's **Files** panel lists the files, their Areas and their state, and adds new files (a new file
+  is a new Area, written once it shows a table).
 - **The Schemas tab.** "What is your Database?" has a third tab, **Schemas**, with **Local files** (the
   folder picker, asking for write access at once) and **GitHub repo** (the repository picker below). Both
   go straight to the DBML import step with the folder open, as PostgreSQL.
