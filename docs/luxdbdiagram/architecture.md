@@ -297,8 +297,9 @@ references remapped like the rest of the diagram.
   Area shows its markers, as a way into the Areas.
 - **External links (replacing Floats, from 0.0.28).** Tables outside the open Area are not drawn.
   A shown column with relationships to such tables carries a short note beside its name (the other
-  column when there is one, else "N tables" or "N links") and a circled-arrow button
-  (`src/lib/areas/external-links.ts`, `src/pages/editor-page/canvas/connections/`).
+  column when there is one, else "N tables" or "N links") and a circled-arrow button on the table's
+  right border, level with the column (from 0.0.31; `src/lib/areas/external-links.ts`,
+  `src/pages/editor-page/canvas/connections/`).
   - The button opens a temporary **connections table** beside the column's table, joined to the column
     by a dashed line. It lists every link of the column (`user_id <- team_player.updated_by`, with the
     crow's-foot glyph), grouped by the first Area that shows the other table.
@@ -306,8 +307,10 @@ references remapped like the rest of the diagram.
     one it was reached by, so a chain such as `users.user_id -> team_player.updated_by ->
     team_player.team_id -> teams.team_id` can be traced. The path followed is shown at the top and any
     step can be returned to. The crosshair on a row opens the other table's first Area (or All tables).
-  - Only one connections table is open at a time. It can be moved, and closes with its X, with Escape,
-    or when another Area opens. It is never stored.
+  - Several connections tables can be open at once, one per column (from 0.0.31,
+    `src/lib/areas/connection-panels.ts`); each keeps its own position and followed path. A new one
+    opens below any open table it would cover. Each closes with its X or its column's arrow; Escape
+    closes the most recently opened; opening another Area closes them all. They are never stored.
   - Links between tables in the same Area are still drawn as ordinary relationship lines.
   - Float positions and the Float filter (`float` lines, `[floats: …]`) are still read and written in
     enhanced DBML so existing files keep their text, but they no longer change what is drawn.
