@@ -39,6 +39,11 @@ import {
     type LinkedFolderHandle,
 } from '@/lib/areas/folder-source';
 import { repoBaseline, repoEditedFiles } from '@/lib/github/repo-changes';
+import {
+    FolderCompositionError,
+    openFolderAsDiagram,
+} from '@/lib/areas/folder-workspace';
+import { useToast } from '@/components/toast/use-toast';
 
 export interface CreateDiagramDialogProps extends BaseDialogProps {}
 
@@ -47,6 +52,7 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
 }) => {
     const { diagramId } = useChartDB();
     const { t } = useTranslation();
+    const { toast } = useToast();
     const [importMethod, setImportMethod] = useState<ImportMethod>('query');
     const [databaseType, setDatabaseType] = useState<DatabaseType>(
         DatabaseType.GENERIC
@@ -103,8 +109,62 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
         setSchemasFolder(null);
     }, [dialog.open]);
 
+    // LuxDBDiagram: a local folder given from the Schemas tab opens straight away as a diagram
+    // that manages its files; there is no import step.
+    const openManagedFolder = useCallback(
+        async (folder: OpenedFolder): Promise<boolean> => {
+            if (!folder.handle) return false;
+            try {
+                const opened = await openFolderAsDiagram({
+                    name: folder.name,
+                    files: folder.files,
+                    handle: folder.handle as unknown as LinkedFolderHandle,
+                    databaseType: DatabaseType.POSTGRESQL,
+                });
+                await addDiagram({ diagram: opened.diagram });
+                await saveFolderSource(opened.source);
+                await updateConfig({
+                    config: { defaultDiagramId: opened.diagram.id },
+                });
+                const warnings = opened.warnings.filter(
+                    (issue) => issue.code !== 'comments_not_kept'
+                );
+                toast({
+                    title: t('luxdb.workspace.opened_title', {
+                        folder: folder.name,
+                    }),
+                    description:
+                        warnings.length > 0
+                            ? t('luxdb.workspace.opened_warnings', {
+                                  count: warnings.length,
+                                  first: warnings[0].file
+                                      ? `${warnings[0].message} (${warnings[0].file}${warnings[0].line ? `, line ${warnings[0].line}` : ''})`
+                                      : warnings[0].message,
+                              })
+                            : undefined,
+                });
+                closeCreateDiagramDialog();
+                navigate(`/diagrams/${opened.diagram.id}`);
+                return true;
+            } catch (error) {
+                if (!(error instanceof FolderCompositionError)) throw error;
+                // The files conflict: show them in the import step, where they can be fixed.
+                toast({
+                    variant: 'destructive',
+                    title: t('luxdb.workspace.open_failed_title'),
+                    description: error.message,
+                });
+                return false;
+            }
+        },
+        [addDiagram, updateConfig, toast, t, closeCreateDiagramDialog, navigate]
+    );
+
     const openSchemas = useCallback(
-        (folder: OpenedFolder) => {
+        async (folder: OpenedFolder) => {
+            if (folder.handle && !folder.repo) {
+                if (await openManagedFolder(folder)) return;
+            }
             // Schema files are DBML; PostgreSQL keeps their types as written.
             if (databaseType !== DatabaseType.POSTGRESQL) {
                 keepImportMethod.current = true;
@@ -114,7 +174,7 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
             setSchemasFolder(folder);
             setStep(CreateDiagramDialogStep.IMPORT_DATABASE);
         },
-        [databaseType]
+        [databaseType, openManagedFolder]
     );
 
     const hasExistingDiagram = (diagramId ?? '').trim().length !== 0;

@@ -19,7 +19,9 @@ import {
     FolderOpen,
     CodeXml,
     Layers,
+    FolderSync,
 } from 'lucide-react';
+import { useFolderWorkspace } from '@/hooks/use-folder-workspace';
 import { Table, Workflow } from 'lucide-react';
 import { useLayout } from '@/hooks/use-layout';
 import { useTranslation } from 'react-i18next';
@@ -51,6 +53,7 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = () => {
     const { isMd: isDesktop } = useBreakpoint('md');
     const { databaseType } = useChartDB();
     const { openCreateDiagramDialog, openOpenDiagramDialog } = useDialog();
+    const folderLinked = !!useFolderWorkspace().source;
 
     const diagramItems: SidebarItem[] = useMemo(
         () => [
@@ -95,6 +98,20 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = () => {
                 },
                 active: selectedSidebarSection === 'areaViews',
             },
+            ...(folderLinked
+                ? [
+                      {
+                          // LuxDBDiagram: the folder this diagram manages
+                          title: t('luxdb.workspace.title'),
+                          icon: FolderSync,
+                          onClick: () => {
+                              showSidePanel();
+                              selectSidebarSection('folderFiles');
+                          },
+                          active: selectedSidebarSection === 'folderFiles',
+                      },
+                  ]
+                : []),
             {
                 title: 'DBML',
                 icon: CodeXml,
@@ -144,6 +161,7 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = () => {
             showSidePanel,
             databaseType,
             selectVisualsTab,
+            folderLinked,
         ]
     );
 

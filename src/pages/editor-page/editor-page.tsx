@@ -22,6 +22,7 @@ import { Helmet } from 'react-helmet-async';
 import { AlertProvider } from '@/context/alert-context/alert-provider';
 import { CanvasProvider } from '@/context/canvas-context/canvas-provider';
 import { AreaViewProvider } from '@/context/area-view-context/area-view-provider';
+import { FolderWorkspaceProvider } from '@/context/folder-workspace-context/folder-workspace-provider';
 import { HIDE_CHARTDB_CLOUD } from '@/lib/env';
 import { brandTitle } from '@/lib/brand';
 import { useDiagramLoader } from './use-diagram-loader';
@@ -128,7 +129,9 @@ export const EditorPage: React.FC = () => (
                                                                 <AlertProvider>
                                                                     <DialogProvider>
                                                                         <KeyboardShortcutsProvider>
-                                                                            <EditorPageComponent />
+                                                                            <FolderWorkspaceProvider>
+                                                                                <EditorPageComponent />
+                                                                            </FolderWorkspaceProvider>
                                                                         </KeyboardShortcutsProvider>
                                                                     </DialogProvider>
                                                                 </AlertProvider>
