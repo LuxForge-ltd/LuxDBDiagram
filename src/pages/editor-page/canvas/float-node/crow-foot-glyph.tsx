@@ -2,10 +2,10 @@
  * Crow's foot glyph (LuxDBDiagram).
  *
  * Purpose: a miniature relationship line with a crow's foot symbol at both ends, drawn inside
- * each Float row so the cardinality of the relationship is readable without following the
+ * each connections table row so the cardinality of the relationship is readable without following the
  * line across the canvas.
  * Scope: drawing only; the symbols come from `deriveCrowFeet`.
- * Operational role: used by Float rows.
+ * Operational role: used by connections table rows.
  *
  * At each end, the symbol nearest the table is the maximum (a bar for one, a crow's foot for
  * many) and the one further along the line is the minimum (a bar for one, a circle for zero).
