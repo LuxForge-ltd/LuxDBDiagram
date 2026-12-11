@@ -2,7 +2,10 @@
  * Area tabs (LuxDBDiagram).
  *
  * Purpose: switches the canvas between "All tables" and each Area, offers "Back" to the
- * previously viewed Area, and creates new Areas.
+ * previously viewed Area, and creates new Areas. The Areas read like a map key: a colour
+ * square, the name and the table count, laid out left to right and wrapping onto more rows
+ * (never scrolling), so every Area is visible at once; the open Area is filled with its own
+ * colour.
  * Scope: navigation UI only.
  * Operational role: rendered as a panel at the top of the canvas.
  */
@@ -48,6 +51,55 @@ const TabButton: React.FC<TabButtonProps> = ({
     </button>
 );
 
+interface AreaKeyItemProps {
+    name: string;
+    color: string;
+    count: number;
+    active: boolean;
+    onClick: () => void;
+}
+
+/** One Area in the key: colour square, name and table count; filled when open. */
+const AreaKeyItem: React.FC<AreaKeyItemProps> = ({
+    name,
+    color,
+    count,
+    active,
+    onClick,
+}) => (
+    <button
+        type="button"
+        title={name}
+        onClick={onClick}
+        aria-pressed={active}
+        data-testid="area-key-item"
+        className={cn(
+            'flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-xs transition-colors',
+            active
+                ? 'font-semibold text-foreground shadow-sm'
+                : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground'
+        )}
+        style={
+            active
+                ? {
+                      borderColor: color,
+                      backgroundColor: `color-mix(in srgb, ${color} 22%, transparent)`,
+                  }
+                : undefined
+        }
+    >
+        <span
+            className="size-3 shrink-0 rounded-sm border border-black/10"
+            style={{ backgroundColor: color }}
+            aria-hidden
+        />
+        <span className="max-w-48 truncate">{name}</span>
+        <span className="text-[10px] tabular-nums text-muted-foreground">
+            {count}
+        </span>
+    </button>
+);
+
 export const AreaTabs: React.FC = () => {
     const { t } = useTranslation();
     const { areaViews, tables, createAreaView, readonly } = useChartDB();
@@ -79,7 +131,7 @@ export const AreaTabs: React.FC = () => {
 
     return (
         <div
-            className="flex max-w-[min(72vw,760px)] items-center gap-1 overflow-x-auto rounded-lg border border-border bg-secondary/90 p-1 shadow-sm backdrop-blur"
+            className="flex max-w-full flex-wrap items-center justify-center gap-1 rounded-lg border border-border bg-secondary/90 p-1 shadow-sm backdrop-blur"
             data-testid="area-tabs"
         >
             {previousName !== null ? (
@@ -111,22 +163,14 @@ export const AreaTabs: React.FC = () => {
             </TabButton>
 
             {ordered.map((areaView) => (
-                <TabButton
+                <AreaKeyItem
                     key={areaView.id}
+                    name={areaView.name}
+                    color={areaView.color}
+                    count={getLiveInstances(areaView, tableIds).length}
                     active={currentAreaViewId === areaView.id}
                     onClick={() => selectAreaView(areaView.id)}
-                    title={areaView.name}
-                >
-                    <span
-                        className="size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: areaView.color }}
-                        aria-hidden
-                    />
-                    <span className="max-w-40 truncate">{areaView.name}</span>
-                    <span className="text-[10px] tabular-nums text-muted-foreground">
-                        {getLiveInstances(areaView, tableIds).length}
-                    </span>
-                </TabButton>
+                />
             ))}
 
             {!readonly ? (

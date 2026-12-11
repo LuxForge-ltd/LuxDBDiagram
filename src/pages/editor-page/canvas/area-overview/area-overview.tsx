@@ -275,7 +275,13 @@ const AreaOverviewCanvas: React.FC = () => {
                 <Panel
                     position="top-center"
                     className="!m-0"
-                    style={{ top: isDesktop ? 10 : 60 }}
+                    style={{
+                        top: isDesktop ? 10 : 60,
+                        // LuxDBDiagram: the Area key wraps; keep clear of the corner buttons.
+                        maxWidth: isDesktop
+                            ? 'calc(100% - 340px)'
+                            : 'calc(100% - 20px)',
+                    }}
                 >
                     <AreaTabs />
                 </Panel>
