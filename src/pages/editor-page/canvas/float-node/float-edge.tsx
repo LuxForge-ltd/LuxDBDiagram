@@ -1,13 +1,12 @@
 /**
  * Float edge (LuxDBDiagram).
  *
- * Purpose: the canvas line from a shown table's column to its row on a Float card, so a
- * relationship that leaves the Area stays visible and traceable.
+ * Purpose: the dashed canvas line from a shown table's column to the connections table opened
+ * from it (Float cards, which used it first, were replaced by connections tables).
  * Scope: display only; the relationship itself is the canonical one.
- * Operational role: the canvas adds one per Float row while an Area is open.
+ * Operational role: the canvas adds one while a connections table is open.
  *
- * Lines are dashed to set them apart from relationships inside the Area. Lines for rows
- * hidden behind a collapsed Float are fainter and end on the Float's footer.
+ * Lines are dashed to set them apart from relationships inside the Area.
  */
 import React from 'react';
 import type { Edge, EdgeProps } from '@xyflow/react';
