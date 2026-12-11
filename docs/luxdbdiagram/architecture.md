@@ -17,7 +17,7 @@ one definition.
 | --- | --- | --- |
 | **Area** | A named, coloured view that shows a chosen set of tables, each at its own position. | A schema, a copy of tables, or ChartDB's on-canvas rectangles (those are now labelled **Groups** in the UI). |
 | **Dupe** | The same canonical table shown in more than one Area. Each appearance has its own position and takes its Area's colour. | A second table definition. Editing the table changes it everywhere. |
-| **Float** | A compact card standing in for an off-Area table that a visible table has relationships with. One card per off-Area table, one row per relationship. | A table, a duplicate definition or an extra foreign key. |
+| **Float** | Until 0.0.27, a compact card standing in for an off-Area table. Replaced in 0.0.28 by a column's external-links note and its temporary connections table. | A table, a duplicate definition or an extra foreign key. |
 
 ## ChartDB foundation (reused, not rewritten)
 
@@ -294,31 +294,23 @@ references remapped like the rest of the diagram.
   the marker for the open Area is filled with its colour. Clicking a number opens that Area, centres
   the table and briefly highlights it. In the "All tables" view, every table that is in at least one
   Area shows its markers, as a way into the Areas.
-- **Floats.** Every relationship with one end in the open Area and the other outside it is drawn as a
-  dashed line from the shown column to a row on a Float card for the off-Area table. One card per
-  off-Area table; one row per relationship.
-  - Each row reads `referencing.column [glyph] referenced.column`: the column holding the foreign
-    key first. The glyph is a miniature line with a crow's foot at both ends (exactly one, zero or
-    one, one or many, zero or many), derived from the schema as described below.
-  - A card shows three rows; "Show N more" expands it and "Show less" collapses it. Lines for hidden
-    rows still reach the card, fainter, ending on its footer.
-  - The card's border and badge use the colour and name of the first Area that shows the table.
-  - Clicking a row opens that first Area, centres the table and highlights the column. If no Area
-    shows the table, the row offers "Add it to this Area" and "Show it in All tables". Adding the
-    table replaces its Float with ordinary relationship lines; removing it brings the Float back.
-  - Cards can be moved; their position and expanded state are stored with the Area. Unplaced cards
-    sit in columns to the right of the Area's tables, near the tables they connect to, wrapping into
-    more columns rather than growing one very tall stack.
-- **Float filter.** A widely referenced table (for example `users`, referenced by an `updated_by`
-  column on almost every GAP table) would otherwise bring a Float for every table that references it.
-  Areas therefore default to **Outgoing**: Floats only for tables the Area's columns point at, with the
-  incoming references summarised on one "Referenced from outside this Area" card (one row and one line
-  per referenced column, with the number of referencing tables). Nothing is hidden silently. The control
-  at the top right of the canvas, or "Show these as Floats" on the summary card, switches an Area to
-  **All**: a Float for every relationship that leaves the Area. Enhanced DBML writes only the
-  non-default setting, `Area "Matches" [floats: all] { ... }`; `[floats: outgoing]` is accepted on
-  import and means the same as no setting.
-- Navigation (markers and Float rows) waits until the target Area is on screen
+- **External links (replacing Floats, from 0.0.28).** Tables outside the open Area are not drawn.
+  A shown column with relationships to such tables carries a short note beside its name (the other
+  column when there is one, else "N tables" or "N links") and a circled-arrow button
+  (`src/lib/areas/external-links.ts`, `src/pages/editor-page/canvas/connections/`).
+  - The button opens a temporary **connections table** beside the column's table, joined to the column
+    by a dashed line. It lists every link of the column (`user_id <- team_player.updated_by`, with the
+    crow's-foot glyph), grouped by the first Area that shows the other table.
+  - Each row's own circled arrow follows the link: the table then lists that table's links, except the
+    one it was reached by, so a chain such as `users.user_id -> team_player.updated_by ->
+    team_player.team_id -> teams.team_id` can be traced. The path followed is shown at the top and any
+    step can be returned to. The crosshair on a row opens the other table's first Area (or All tables).
+  - Only one connections table is open at a time. It can be moved, and closes with its X, with Escape,
+    or when another Area opens. It is never stored.
+  - Links between tables in the same Area are still drawn as ordinary relationship lines.
+  - Float positions and the Float filter (`float` lines, `[floats: …]`) are still read and written in
+    enhanced DBML so existing files keep their text, but they no longer change what is drawn.
+- Navigation (markers and connections rows) waits until the target Area is on screen
   before centring, because a table's node has the same id in every view.
 - Undo and redo cover Area changes (create, delete, rename, recolour, reorder, membership, moves).
 - Import shows Area problems (missing or ambiguous tables, repeats, unknown settings) and lost `//`

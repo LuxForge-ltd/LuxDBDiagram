@@ -83,6 +83,19 @@ export const luxdbStrings = {
             warnings_title: 'Exported, with omissions',
             failed_title: 'Could not export DBML',
         },
+        connections: {
+            open_one:
+                'Show how this column connects ({{count}} link outside this Area)',
+            open_other:
+                'Show how this column connects ({{count}} links outside this Area)',
+            title_column: '{{column}} connects to',
+            title_table: '{{table}} connects to',
+            close: 'Close (Esc)',
+            follow: 'Follow to {{table}}',
+            go_to: 'Go to {{table}}',
+            no_area: 'In no Area',
+            none: 'No other links.',
+        },
         floats: {
             reference_count_one: '{{count}} ref',
             reference_count_other: '{{count}} refs',
