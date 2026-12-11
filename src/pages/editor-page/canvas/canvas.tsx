@@ -134,6 +134,7 @@ import { useAreaConnections } from './connections/use-area-connections';
 import type { ConnectionsNodeType } from './connections/connections-node';
 import { ConnectionsNode } from './connections/connections-node';
 import { connectionsContext } from './connections/connections-context';
+import { AreaBoxesToggle } from './area-overview/area-boxes-toggle';
 
 // LuxDBDiagram: ChartDB Groups (rectangles) and notes belong to the "All tables" layout,
 // so an open Area shows neither. Stable empty arrays keep memoised hooks quiet.
@@ -1975,6 +1976,15 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                         </Panel>
                         {isAreaMode && tables.length === 0 ? (
                             <AreaEmptyState />
+                        ) : null}
+                        {!isAreaMode ? (
+                            <Panel
+                                position="top-right"
+                                className="!m-0"
+                                style={{ top: isDesktop ? 10 : 104, right: 10 }}
+                            >
+                                <AreaBoxesToggle />
+                            </Panel>
                         ) : null}
                         {isLoadingDOM ? (
                             <Controls

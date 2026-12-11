@@ -83,6 +83,23 @@ export const luxdbStrings = {
             warnings_title: 'Exported, with omissions',
             failed_title: 'Could not export DBML',
         },
+        overview: {
+            unassigned: 'In no Area',
+            open_area: 'Open this Area',
+            dupe_one: 'in {{count}} Area',
+            dupe_other: 'in {{count}} Areas',
+            dupe_title_one:
+                'Shown by {{count}} Area (a Dupe: one table, shown in each)',
+            dupe_title_other:
+                'Shown by {{count}} Areas (a Dupe: one table, shown in each)',
+            links_one: '{{count}} link',
+            links_other: '{{count}} links',
+            single_canvas: 'One canvas',
+            single_canvas_title:
+                'Show every table on one canvas, where tables and Groups are edited',
+            boxes: 'Areas as boxes',
+            boxes_title: 'Show each Area as a box holding its tables',
+        },
         connections: {
             open_one:
                 'Show how this column connects ({{count}} link outside this Area)',

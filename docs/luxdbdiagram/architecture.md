@@ -48,6 +48,7 @@ interface AreaView {
     floats?: { tableId: string; x: number; y: number; expanded?: boolean }[];
     floatFilter?: 'all' | 'outgoing'; // Outgoing when not set
     fileName?: string;       // the schema file the Area stands for (folder import)
+    box?: { x: number; y: number }; // the Area's box in All tables (from 0.0.29)
     createdAt: number;
 }
 ```
@@ -310,6 +311,20 @@ references remapped like the rest of the diagram.
   - Links between tables in the same Area are still drawn as ordinary relationship lines.
   - Float positions and the Float filter (`float` lines, `[floats: …]`) are still read and written in
     enhanced DBML so existing files keep their text, but they no longer change what is drawn.
+- **Areas as boxes (from 0.0.29).** When the diagram has Areas, **All tables** shows every Area as a
+  literal area: a labelled box in the Area's colour holding the Area's tables at their positions in the
+  Area, with a dashed-border box for tables in no Area (`src/lib/areas/area-overview.ts`,
+  `src/pages/editor-page/canvas/area-overview/`).
+  - A table shown by two Areas appears in both boxes with an "in 2 Areas" badge; it is still one table.
+  - Relationships inside a box are drawn between its tables. Relationships between Areas are drawn once
+    per pair of boxes, labelled with their number and thicker the more there are.
+  - Dragging a box moves it with its tables and stores its position on the Area (`box`, written as
+    `x:` and `y:` on the Area block, for example `Area "Users" [color: #8b5cf6, x: 640, y: -80]`).
+    Boxes without a stored position are laid out in rows below the placed ones; the first box moved
+    by hand fixes every box where it is. Dragging a table inside a box moves it inside its Area.
+  - Clicking a box's name opens the Area; double-clicking a table opens its Area with the table in view.
+  - **One canvas** (top right) switches All tables back to ChartDB's single canvas of every table, where
+    tables and Groups are edited; **Areas as boxes** switches back. The choice is kept in this browser.
 - Navigation (markers and connections rows) waits until the target Area is on screen
   before centring, because a table's node has the same id in every view.
 - Undo and redo cover Area changes (create, delete, rename, recolour, reorder, membership, moves).

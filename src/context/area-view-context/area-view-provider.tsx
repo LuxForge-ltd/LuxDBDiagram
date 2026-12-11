@@ -48,6 +48,9 @@ const rememberArea = (diagramId: string, areaViewId: string | null) => {
     }
 };
 
+/** localStorage key remembering whether "All tables" shows Areas as boxes. */
+const SHOW_AREA_BOXES_KEY = 'luxdb.showAreaBoxes';
+
 export const AreaViewProvider: React.FC<React.PropsWithChildren> = ({
     children,
 }) => {
@@ -61,6 +64,21 @@ export const AreaViewProvider: React.FC<React.PropsWithChildren> = ({
     );
     const [highlight, setHighlightState] = useState<AreaHighlight | null>(null);
     const [draggingTableIds, setDraggingTableIds] = useState<string[]>([]);
+    const [showAreaBoxes, setShowAreaBoxesState] = useState<boolean>(() => {
+        try {
+            return localStorage.getItem(SHOW_AREA_BOXES_KEY) !== 'false';
+        } catch {
+            return true;
+        }
+    });
+    const setShowAreaBoxes = useCallback((show: boolean) => {
+        setShowAreaBoxesState(show);
+        try {
+            localStorage.setItem(SHOW_AREA_BOXES_KEY, String(show));
+        } catch {
+            // Not remembered; the choice still applies now.
+        }
+    }, []);
     const viewports = useRef(new Map<string, Viewport>());
     const counter = useRef(0);
     const loadedDiagramId = useRef<string | null>(null);
@@ -188,6 +206,8 @@ export const AreaViewProvider: React.FC<React.PropsWithChildren> = ({
             setHighlight,
             draggingTableIds,
             setDraggingTableIds,
+            showAreaBoxes,
+            setShowAreaBoxes,
         }),
         [
             currentAreaViewId,
@@ -202,6 +222,8 @@ export const AreaViewProvider: React.FC<React.PropsWithChildren> = ({
             highlight,
             setHighlight,
             draggingTableIds,
+            showAreaBoxes,
+            setShowAreaBoxes,
         ]
     );
 

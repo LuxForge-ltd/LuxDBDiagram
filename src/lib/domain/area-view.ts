@@ -55,6 +55,11 @@ export interface AreaView {
      * definitions of every table the Area shows.
      */
     fileName?: string | null;
+    /**
+     * Where the Area's box sits in the whole-diagram view (its top-left corner). Unset boxes
+     * are laid out automatically.
+     */
+    box?: { x: number; y: number } | null;
     createdAt: number;
 }
 
@@ -97,5 +102,6 @@ export const areaViewSchema: z.ZodType<AreaView> = z.object({
     floats: z.array(areaViewFloatLayoutSchema).or(z.null()).optional(),
     floatFilter: z.enum(['all', 'outgoing']).or(z.null()).optional(),
     fileName: z.string().or(z.null()).optional(),
+    box: z.object({ x: z.number(), y: z.number() }).or(z.null()).optional(),
     createdAt: z.number(),
 });
