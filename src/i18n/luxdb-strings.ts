@@ -18,6 +18,10 @@ export const luxdbStrings = {
         areas: {
             all_tables: 'All tables',
             new_area: 'New Area',
+            menu: 'Areas',
+            menu_title: 'Show every Area',
+            filter: 'Find an Area',
+            no_match: 'No Area matches.',
             back: 'Back to {{name}}',
             open_panel: 'Open the Areas panel',
             table_count_one: '{{count}} table',

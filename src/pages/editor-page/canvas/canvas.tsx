@@ -1972,7 +1972,7 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                             className="!m-0"
                             style={{
                                 top: isDesktop ? 10 : 60,
-                                // LuxDBDiagram: the Area key wraps; keep clear of the corner buttons.
+                                // LuxDBDiagram: keep the Area bar clear of the corner buttons.
                                 maxWidth: isDesktop
                                     ? 'calc(100% - 340px)'
                                     : 'calc(100% - 20px)',

@@ -267,11 +267,12 @@ references remapped like the rest of the diagram.
 ## Working with Areas (editor)
 
 - **Area tabs** at the top of the canvas switch between **All tables** (ChartDB's own view, unchanged)
-  and each Area. A back arrow returns to the previously viewed Area, and **+** creates an Area. The
+  and each Area. A back arrow returns to the previously viewed Area. The
   open Area is remembered per diagram in the browser, and each view keeps its own pan and zoom.
-  From 0.0.32 the bar reads like a map key: each Area is a colour square, its name and its table count,
-  laid out left to right and wrapping onto more rows instead of scrolling, so every Area is visible at
-  once; the open Area is filled with its own colour (`src/pages/editor-page/canvas/area-view/area-tabs.tsx`).
+  From 0.0.32 the bar stays one short row: the open Area is shown as a chip in its colour, and an
+  **Areas** dropdown lists every Area like a key (colour square, name, table count; the open one ticked),
+  with a filter box above 8 Areas and **New Area** at the bottom
+  (`src/pages/editor-page/canvas/area-view/area-tabs.tsx`).
 - The **Areas** panel (sidebar) lists Areas with their table counts. Areas can be opened, renamed
   (double-click), recoloured, reordered (drag handle) and deleted. Deleting an Area never deletes tables.
 - With an Area open, the Areas panel also shows the **table library**: every table in the schema,
