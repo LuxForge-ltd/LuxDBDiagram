@@ -13,12 +13,14 @@ import type { SidebarSection } from '@/context/layout-context/layout-context';
 import { useTranslation } from 'react-i18next';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useFolderWorkspace } from '@/hooks/use-folder-workspace';
 import { CustomTypesSection } from './custom-types-section/custom-types-section';
 import { supportsCustomTypes } from '@/lib/domain/database-capabilities';
 import { DBMLSection } from './dbml-section/dbml-section';
 import { RefsSection } from './refs-section/refs-section';
 import { VisualsSection } from './visuals-section/visuals-section';
 import { AreaViewsSection } from './areas-section/area-views-section';
+import { FolderFilesSection } from './folder-files-section/folder-files-section';
 
 export interface SidePanelProps {}
 
@@ -27,6 +29,7 @@ export const SidePanel: React.FC<SidePanelProps> = () => {
     const { databaseType } = useChartDB();
     const { selectSidebarSection, selectedSidebarSection } = useLayout();
     const { isMd: isDesktop } = useBreakpoint('md');
+    const folderLinked = !!useFolderWorkspace().source;
 
     return (
         <aside className="flex h-full flex-col overflow-hidden">
@@ -52,6 +55,11 @@ export const SidePanel: React.FC<SidePanelProps> = () => {
                                 <SelectItem value="areaViews">
                                     {t('luxdb.sidebar.areas')}
                                 </SelectItem>
+                                {folderLinked ? (
+                                    <SelectItem value="folderFiles">
+                                        {t('luxdb.workspace.title')}
+                                    </SelectItem>
+                                ) : null}
                                 <SelectItem value="refs">
                                     {t('side_panel.refs_section.refs')}
                                 </SelectItem>
@@ -83,6 +91,8 @@ export const SidePanel: React.FC<SidePanelProps> = () => {
                 <VisualsSection />
             ) : selectedSidebarSection === 'areaViews' ? (
                 <AreaViewsSection />
+            ) : selectedSidebarSection === 'folderFiles' ? (
+                <FolderFilesSection />
             ) : (
                 <CustomTypesSection />
             )}

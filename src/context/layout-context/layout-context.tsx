@@ -8,7 +8,9 @@ export type SidebarSection =
     | 'customTypes'
     | 'visuals'
     // LuxDBDiagram Areas panel
-    | 'areaViews';
+    | 'areaViews'
+    // LuxDBDiagram Files panel (a diagram that manages a folder)
+    | 'folderFiles';
 
 export type VisualsTab = 'areas' | 'notes';
 

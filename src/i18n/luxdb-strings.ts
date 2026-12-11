@@ -271,13 +271,63 @@ export const luxdbStrings = {
                 close: 'Close',
             },
         },
+        workspace: {
+            title: 'Files',
+            not_linked_title: 'Not linked to a folder',
+            not_linked_description:
+                'Diagrams opened from a folder (New diagram, Schemas, Local files) manage their files here.',
+            sync_now: 'Check the folder now',
+            new_file: 'New file',
+            new_file_placeholder: 'billing.dbml',
+            add: 'Add',
+            open_area: 'Open this Area',
+            show_text: "Show the file's text",
+            area_tables_one: '{{name}} · {{count}} table',
+            area_tables_other: '{{name}} · {{count}} tables',
+            no_area: 'Not shown as an Area',
+            text_hint: '{{file}} as it is in the folder (read-only).',
+            saved: 'All changes saved to the folder',
+            saving: 'Saving…',
+            pending: 'Changes waiting to be saved…',
+            permission:
+                'The browser needs your permission again to work on this folder.',
+            allow_access: 'Allow access',
+            conflict_one:
+                '{{files}} changed here and in the folder. Nothing has been written or read for it.',
+            conflict_other:
+                '{{files}} changed here and in the folder. Nothing has been written or read for them.',
+            keep_mine: 'Keep my changes',
+            take_folders: "Use the folder's",
+            review_one:
+                "{{files}} can't be edited in place, so it would be rewritten whole (comments lost). Review it in Actions, Save to folder.",
+            review_other:
+                "{{files}} can't be edited in place, so they would be rewritten whole (comments lost). Review them in Actions, Save to folder.",
+            error: 'The folder could not be synced: {{error}}',
+            reloaded_one: 'Read {{files}} again: it changed in the folder.',
+            reloaded_other:
+                'Read {{count}} files again: they changed in the folder ({{files}}).',
+            opened_title: 'Opened {{folder}}',
+            opened_warnings_one:
+                '{{count}} problem was left out and is shown as a warning: {{first}}',
+            opened_warnings_other:
+                '{{count}} problems were left out and are shown as warnings. First: {{first}}',
+            open_failed_title: 'The folder needs a look before it can open',
+            state: {
+                saved: 'Saved',
+                pending: 'Saving',
+                conflict: 'Conflict',
+                review: 'Review',
+                left_out: 'Not used',
+                not_written: 'Not written yet',
+            },
+        },
         schemas: {
             tab: 'Schemas',
             description:
                 'Work on your own DBML files where they are. The diagram stays linked to them, and your edits are saved back.',
             local: 'Local files',
             local_description:
-                'Pick a folder on this computer. Save to folder writes your edits back into its files.',
+                'Give the diagram a folder on this computer. It opens straight away and keeps the files in step: edits are saved into them, and changes made elsewhere are read back.',
             local_unsupported:
                 'Needs Edge or Chrome, which can save back into a folder.',
             github: 'GitHub repo',
