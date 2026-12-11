@@ -7,6 +7,7 @@
  * follows the link to that table and lists its links in turn, so a chain such as
  * users.user_id -> team_player.updated_by -> team_player.team_id -> teams.id can be traced;
  * the path followed is shown at the top and any step can be returned to.
+ * Several can be open at once, one per column, each with its own chain.
  * Scope: display and navigation; nothing is stored and the schema never changes.
  */
 import React, { useMemo } from 'react';
@@ -32,16 +33,16 @@ import { CrowFootGlyph } from '../float-node/crow-foot-glyph';
 import { useFloatNavigation } from '../float-node/use-float-navigation';
 import { useConnections } from './connections-context';
 import { CONNECTIONS_HANDLE_ID } from './connection-ids';
+import { CONNECTIONS_WIDTH } from '@/lib/areas/connection-panels';
 
-export type ConnectionsNodeType = Node<Record<string, never>, 'connections'>;
-
-export const CONNECTIONS_WIDTH = 380;
+export type ConnectionsNodeType = Node<{ panelId: string }, 'connections'>;
 
 const LinkRow: React.FC<{
+    panelId: string;
     link: ColumnLink;
     showFrom: boolean;
     color: string | null;
-}> = ({ link, showFrom, color }) => {
+}> = ({ panelId, link, showFrom, color }) => {
     const { t } = useTranslation();
     const { follow } = useConnections();
     const { goToColumn, showInAllTables } = useFloatNavigation();
@@ -101,7 +102,7 @@ const LinkRow: React.FC<{
                 })}
                 onClick={(event) => {
                     event.stopPropagation();
-                    follow(link);
+                    follow(panelId, link);
                 }}
                 data-testid={`connection-follow-${link.relationshipId}`}
             >
@@ -112,10 +113,11 @@ const LinkRow: React.FC<{
 };
 
 export const ConnectionsNode: React.FC<NodeProps<ConnectionsNodeType>> =
-    React.memo(() => {
+    React.memo(({ data }) => {
         const { t } = useTranslation();
         const { tables, relationships, areaViews } = useChartDB();
-        const { panel, backTo, close } = useConnections();
+        const { panels, backTo, close } = useConnections();
+        const panel = panels.find((p) => p.id === data.panelId);
 
         const current = panel?.steps[panel.steps.length - 1];
         const rootTable = tables.find((x) => x.id === panel?.root.tableId);
@@ -161,7 +163,7 @@ export const ConnectionsNode: React.FC<NodeProps<ConnectionsNodeType>> =
             <div
                 className="flex flex-col overflow-hidden rounded-lg border-2 border-pink-600 bg-background shadow-lg"
                 style={{ width: CONNECTIONS_WIDTH }}
-                data-testid="connections-node"
+                data-testid={`connections-node-${panel.id}`}
             >
                 <Handle
                     type="target"
@@ -186,7 +188,7 @@ export const ConnectionsNode: React.FC<NodeProps<ConnectionsNodeType>> =
                         type="button"
                         className="nodrag flex size-6 items-center justify-center rounded hover:bg-accent"
                         title={t('luxdb.connections.close')}
-                        onClick={close}
+                        onClick={() => close(panel.id)}
                     >
                         <X className="size-4" />
                     </button>
@@ -205,7 +207,7 @@ export const ConnectionsNode: React.FC<NodeProps<ConnectionsNodeType>> =
                                         index === crumbs.length - 1 &&
                                             'font-semibold text-foreground'
                                     )}
-                                    onClick={() => backTo(index - 1)}
+                                    onClick={() => backTo(panel.id, index - 1)}
                                 >
                                     {crumb}
                                 </button>
@@ -232,6 +234,7 @@ export const ConnectionsNode: React.FC<NodeProps<ConnectionsNodeType>> =
                                 {group.links.map((link) => (
                                     <LinkRow
                                         key={`${link.relationshipId}:${link.from.fieldId}`}
+                                        panelId={panel.id}
                                         link={link}
                                         showFrom={!!current}
                                         color={group.color}

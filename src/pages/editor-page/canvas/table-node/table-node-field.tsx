@@ -36,7 +36,10 @@ import {
 } from './table-node-dependency-indicator';
 import { useCanvas } from '@/hooks/use-canvas';
 import { useLayout } from '@/hooks/use-layout';
-import { ExternalLinksMarker } from '../connections/external-links-marker';
+import {
+    ExternalLinksBorderButton,
+    ExternalLinksMarker,
+} from '../connections/external-links-marker';
 
 export const LEFT_HANDLE_ID_PREFIX = 'left_rel_';
 export const RIGHT_HANDLE_ID_PREFIX = 'right_rel_';
@@ -368,6 +371,11 @@ export const TableNodeField: React.FC<TableNodeFieldProps> = React.memo(
                     }
                 )}
             >
+                {/* LuxDBDiagram: opens the column's connections table, on the table's border. */}
+                <ExternalLinksBorderButton
+                    tableId={tableNodeId}
+                    fieldId={field.id}
+                />
                 {isConnectable ? (
                     <>
                         <Handle
