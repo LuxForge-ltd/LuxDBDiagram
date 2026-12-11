@@ -85,6 +85,8 @@ export interface ParsedArea {
     floatFilter?: AreaFloatFilter;
     /** `file:` setting: the schema file the Area stands for. */
     fileName?: string;
+    /** `x:` and `y:` settings: the Area's box in the whole-diagram view. */
+    box?: { x: number; y: number };
     entries: ParsedAreaEntry[];
     line: number;
 }
@@ -228,6 +230,8 @@ const parseAreaBlock = (
     let color: string | undefined;
     let floatFilter: AreaFloatFilter | undefined;
     let fileName: string | undefined;
+    let boxX: number | undefined;
+    let boxY: number | undefined;
     for (const setting of parseSettings(headerMatch[2])) {
         if (setting.key === 'color' && typeof setting.value === 'string') {
             if (COLOR_PATTERN.test(setting.value)) {
@@ -245,6 +249,13 @@ const parseAreaBlock = (
             (setting.value === 'all' || setting.value === 'outgoing')
         ) {
             floatFilter = setting.value;
+        } else if (
+            (setting.key === 'x' || setting.key === 'y') &&
+            typeof setting.value === 'string' &&
+            Number.isFinite(Number(setting.value))
+        ) {
+            if (setting.key === 'x') boxX = Number(setting.value);
+            else boxY = Number(setting.value);
         } else if (
             setting.key === 'file' &&
             typeof setting.value === 'string'
@@ -287,7 +298,11 @@ const parseAreaBlock = (
         if (entry) entries.push(entry);
     });
 
-    return { name, color, floatFilter, fileName, entries };
+    const box =
+        boxX !== undefined && boxY !== undefined
+            ? { x: boxX, y: boxY }
+            : undefined;
+    return { name, color, floatFilter, fileName, box, entries };
 };
 
 /** Parses one line of an Area block, pushing problems onto `issues`. */
@@ -505,6 +520,7 @@ export const resolveParsedAreas = (
                     color: area.color,
                     floatFilter: area.floatFilter ?? null,
                     fileName: area.fileName ?? null,
+                    box: area.box ?? null,
                     order: areaViews.length,
                     tables: laidOut,
                     floats: floats.filter(
@@ -567,8 +583,11 @@ export const serializeAreaViews = (
             const file = area.fileName
                 ? `, file: "${area.fileName.replace(/(["\\])/g, '\\$1')}"`
                 : '';
+            const box = area.box
+                ? `, x: ${formatCoordinate(area.box.x)}, y: ${formatCoordinate(area.box.y)}`
+                : '';
             lines.push(
-                `Area "${name}" [color: ${area.color}${floats}${file}] {`
+                `Area "${name}" [color: ${area.color}${floats}${file}${box}] {`
             );
 
             for (const instance of area.tables) {

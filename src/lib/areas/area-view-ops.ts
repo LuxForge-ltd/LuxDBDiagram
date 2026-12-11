@@ -122,6 +122,7 @@ export const buildAreaView = (
             ? { floatFilter: attributes.floatFilter }
             : {}),
         ...(attributes.fileName ? { fileName: attributes.fileName } : {}),
+        ...(attributes.box ? { box: attributes.box } : {}),
     };
 };
 

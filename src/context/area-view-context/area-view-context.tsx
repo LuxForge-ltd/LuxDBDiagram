@@ -74,6 +74,13 @@ export interface AreaViewContext {
     /** Tables being dragged on the canvas, so the table library can offer to take them back. */
     draggingTableIds: string[];
     setDraggingTableIds: (tableIds: string[]) => void;
+
+    /**
+     * Whether "All tables" shows each Area as a box holding its tables (the default), rather
+     * than ChartDB's single canvas of every table. Remembered in this browser.
+     */
+    showAreaBoxes: boolean;
+    setShowAreaBoxes: (show: boolean) => void;
 }
 
 export const areaViewContext = createContext<AreaViewContext>({
@@ -90,4 +97,6 @@ export const areaViewContext = createContext<AreaViewContext>({
     setHighlight: emptyFn,
     draggingTableIds: [],
     setDraggingTableIds: emptyFn,
+    showAreaBoxes: true,
+    setShowAreaBoxes: emptyFn,
 });

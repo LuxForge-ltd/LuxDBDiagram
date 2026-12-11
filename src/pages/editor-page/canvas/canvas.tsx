@@ -136,6 +136,7 @@ import { FloatEdge } from './float-node/float-edge';
 import type { IncomingSummaryNodeType } from './float-node/incoming-summary-node';
 import { IncomingSummaryNode } from './float-node/incoming-summary-node';
 import { AreaFloatControls } from './area-view/area-float-controls';
+import { AreaBoxesToggle } from './area-overview/area-boxes-toggle';
 
 // LuxDBDiagram: ChartDB Groups (rectangles) and notes belong to the "All tables" layout,
 // so an open Area shows neither. Stable empty arrays keep memoised hooks quiet.
@@ -1974,6 +1975,15 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                     </Panel>
                     {isAreaMode && tables.length === 0 ? (
                         <AreaEmptyState />
+                    ) : null}
+                    {!isAreaMode ? (
+                        <Panel
+                            position="top-right"
+                            className="!m-0"
+                            style={{ top: isDesktop ? 10 : 104, right: 10 }}
+                        >
+                            <AreaBoxesToggle />
+                        </Panel>
                     ) : null}
                     {areaProjection.currentAreaView ? (
                         <Panel

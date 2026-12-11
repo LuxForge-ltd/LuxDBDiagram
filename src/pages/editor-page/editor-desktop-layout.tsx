@@ -5,7 +5,7 @@ import {
     ResizablePanelGroup,
 } from '@/components/resizable/resizable';
 import { SidePanel } from './side-panel/side-panel';
-import { Canvas } from './canvas/canvas';
+import { CanvasOrOverview } from './canvas/area-overview/canvas-or-overview';
 import { useLayout } from '@/hooks/use-layout';
 import type { Diagram } from '@/lib/domain/diagram';
 import { cn } from '@/lib/utils';
@@ -46,7 +46,9 @@ export const EditorDesktopLayout: React.FC<EditorDesktopLayoutProps> = ({
                         className={!isSidePanelShowed ? 'hidden' : ''}
                     />
                     <ResizablePanel defaultSize={75}>
-                        <Canvas initialTables={initialDiagram?.tables ?? []} />
+                        <CanvasOrOverview
+                            initialTables={initialDiagram?.tables ?? []}
+                        />
                     </ResizablePanel>
                 </ResizablePanelGroup>
             </SidebarProvider>

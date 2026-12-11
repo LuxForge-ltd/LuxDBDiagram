@@ -1,6 +1,6 @@
 import React from 'react';
 import { SidePanel } from './side-panel/side-panel';
-import { Canvas } from './canvas/canvas';
+import { CanvasOrOverview } from './canvas/area-overview/canvas-or-overview';
 import { useLayout } from '@/hooks/use-layout';
 import {
     Drawer,
@@ -46,7 +46,9 @@ export const EditorMobileLayout: React.FC<EditorMobileLayoutProps> = ({
                         <SidePanel data-vaul-no-drag />
                     </DrawerContent>
                 </Drawer>
-                <Canvas initialTables={initialDiagram?.tables ?? []} />
+                <CanvasOrOverview
+                    initialTables={initialDiagram?.tables ?? []}
+                />
             </SidebarProvider>
         </>
     );
